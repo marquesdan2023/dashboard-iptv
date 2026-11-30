@@ -233,9 +233,9 @@ tr:hover td { background: #0f172a55; }
       <div class="kpi green" style="cursor:pointer" onclick="abrirKpiModal('ativos')" title="Ver clientes ativos"><div class="kpi-label">✅ Clientes Ativos</div><div class="kpi-value" id="kpi-ativos">138</div><div class="kpi-sub">ativos</div></div>
       <div class="kpi red" style="cursor:pointer" onclick="abrirKpiModal('expirados')" title="Ver clientes expirados"><div class="kpi-label">🔴 Clientes Expirados</div><div class="kpi-value" id="kpi-vencidos">1</div><div class="kpi-sub" id="kpi-vencidos-val">R$ 40,00</div></div>
       <div class="kpi blue" style="cursor:pointer" onclick="abrirKpiModal('todos')" title="Ver todos os clientes"><div class="kpi-label">👥 Total de Clientes</div><div class="kpi-value" id="kpi-total">139</div><div class="kpi-sub">cadastrados</div></div>
-      <div class="kpi" style="background:linear-gradient(135deg,#059669,#10b981);cursor:default"><div class="kpi-label">💰 Já entrou no mês</div><div class="kpi-value" id="kpi-entrou">R$ 0</div><div class="kpi-sub">renovações registradas</div></div>
-      <div class="kpi" style="background:linear-gradient(135deg,#0369a1,#0ea5e9);cursor:default"><div class="kpi-label">⏳ Ainda vai entrar</div><div class="kpi-value" id="kpi-vai-entrar">R$ 0</div><div class="kpi-sub">vencem este mês</div></div>
-      <div class="kpi" style="background:linear-gradient(135deg,#b45309,#f59e0b);cursor:default"><div class="kpi-label">🕐 Vai pagar depois</div><div class="kpi-value" id="kpi-pagar-depois">R$ 0</div><div class="kpi-sub" id="kpi-pagar-depois-cnt">0 clientes</div></div>
+      <div class="kpi" style="background:linear-gradient(135deg,#059669,#10b981);cursor:pointer" onclick="abrirModalJaEntrou()" title="Ver pagamentos do mês"><div class="kpi-label">💰 Já entrou no mês</div><div class="kpi-value" id="kpi-entrou">R$ 0</div><div class="kpi-sub">clique para ver</div></div>
+      <div class="kpi" style="background:linear-gradient(135deg,#0369a1,#0ea5e9);cursor:pointer" onclick="abrirModalAindaVai()" title="Ver clientes que vencem este mês"><div class="kpi-label">⏳ Ainda vai entrar</div><div class="kpi-value" id="kpi-vai-entrar">R$ 0</div><div class="kpi-sub">clique para ver</div></div>
+      <div class="kpi" style="background:linear-gradient(135deg,#b45309,#f59e0b);cursor:pointer" onclick="abrirModalPagarDepois()" title="Ver clientes que vão pagar depois"><div class="kpi-label">🕐 Vai pagar depois</div><div class="kpi-value" id="kpi-pagar-depois">R$ 0</div><div class="kpi-sub" id="kpi-pagar-depois-cnt">0 clientes</div></div>
       <div class="kpi" style="background:linear-gradient(135deg,#065f46,#22c55e);cursor:pointer" onclick="abrirModalOnline()" title="Ver quem está online"><div class="kpi-label">🟢 Online agora</div><div class="kpi-value" id="kpi-online-agora">—</div><div class="kpi-sub">clique para ver</div></div>
     </div>
 
@@ -5317,6 +5317,66 @@ tr:hover td { background: #0f172a55; }
   </div>
 </div>
 
+<!-- MODAL JÁ ENTROU NO MÊS -->
+<div class="modal-overlay" id="modal-ja-entrou">
+  <div class="modal" style="border-top-color:#10b981;max-width:640px">
+    <div class="topbar" style="margin-bottom:14px">
+      <h3 style="color:#10b981">💰 Já Entrou no Mês</h3>
+      <input type="text" id="ja-entrou-busca" placeholder="🔍 Buscar..." style="width:180px" oninput="filtrarModalJaEntrou()">
+    </div>
+    <div id="ja-entrou-resumo" style="font-size:13px;color:#94a3b8;margin-bottom:12px"></div>
+    <div class="table-wrap" style="max-height:400px">
+      <table>
+        <thead><tr><th>#</th><th>Cliente</th><th>Data pgto</th><th>Valor</th><th>Forma</th></tr></thead>
+        <tbody id="tbody-ja-entrou"></tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gray" onclick="fecharModal('modal-ja-entrou')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AINDA VAI ENTRAR -->
+<div class="modal-overlay" id="modal-ainda-vai">
+  <div class="modal" style="border-top-color:#0ea5e9;max-width:640px">
+    <div class="topbar" style="margin-bottom:14px">
+      <h3 style="color:#0ea5e9">⏳ Ainda Vai Entrar</h3>
+      <input type="text" id="ainda-vai-busca" placeholder="🔍 Buscar..." style="width:180px" oninput="filtrarModalAindaVai()">
+    </div>
+    <div id="ainda-vai-resumo" style="font-size:13px;color:#94a3b8;margin-bottom:12px"></div>
+    <div class="table-wrap" style="max-height:400px">
+      <table>
+        <thead><tr><th>#</th><th>Cliente</th><th>Vencimento</th><th>Valor</th><th>Dias</th></tr></thead>
+        <tbody id="tbody-ainda-vai"></tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gray" onclick="fecharModal('modal-ainda-vai')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VAI PAGAR DEPOIS -->
+<div class="modal-overlay" id="modal-pagar-depois">
+  <div class="modal" style="border-top-color:#f59e0b;max-width:640px">
+    <div class="topbar" style="margin-bottom:14px">
+      <h3 style="color:#f59e0b">🕐 Vai Pagar Depois</h3>
+      <input type="text" id="pagar-depois-busca" placeholder="🔍 Buscar..." style="width:180px" oninput="filtrarModalPagarDepois()">
+    </div>
+    <div id="pagar-depois-resumo" style="font-size:13px;color:#94a3b8;margin-bottom:12px"></div>
+    <div class="table-wrap" style="max-height:400px">
+      <table>
+        <thead><tr><th>#</th><th>Cliente</th><th>Vencimento</th><th>Valor</th><th>WhatsApp</th></tr></thead>
+        <tbody id="tbody-pagar-depois"></tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gray" onclick="fecharModal('modal-pagar-depois')">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL RENOVAÇÃO EM MASSA -->
 <div class="modal-overlay" id="modal-renovar-massa">
   <div class="modal" style="border-top-color:#10b981;max-width:640px">
@@ -6619,6 +6679,107 @@ function filtrarKpiModal() {
 
 window.abrirKpiModal = abrirKpiModal;
 window.filtrarKpiModal = filtrarKpiModal;
+
+// ============================================================
+// MODAL JÁ ENTROU NO MÊS
+// ============================================================
+let _jaEntrouLista = [];
+function abrirModalJaEntrou() {
+  const mesKey = today().slice(0,7);
+  _jaEntrouLista = pagamentos
+    .filter(p => p.data && p.data.slice(0,7) === mesKey)
+    .sort((a,b) => (b.data||'').localeCompare(a.data||''));
+  filtrarModalJaEntrou();
+  document.getElementById('modal-ja-entrou').classList.add('open');
+}
+function filtrarModalJaEntrou() {
+  const q = (document.getElementById('ja-entrou-busca').value||'').toLowerCase();
+  const lista = _jaEntrouLista.filter(p => !q || (p.cliente||'').toLowerCase().includes(q) || (p.forma||'').toLowerCase().includes(q));
+  const total = lista.reduce((s,p)=>s+(+p.valor||0),0);
+  document.getElementById('ja-entrou-resumo').textContent = lista.length + ' pagamento(s) · Total: ' + brl(total);
+  document.getElementById('tbody-ja-entrou').innerHTML = lista.map((p,i) => {
+    const fone = (clientes.find(c=>c.cliente===p.cliente)||{}).fone||'';
+    const wa = fone ? `<a href="https://wa.me/55${fone.replace(/\D/g,'')}" target="_blank" style="color:#22c55e;font-size:12px">📱 WhatsApp</a>` : '—';
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600">${p.cliente||'—'}</td>
+      <td>${p.data||'—'}</td>
+      <td style="color:#10b981;font-weight:700">${brl(+p.valor||0)}</td>
+      <td>${p.forma||'—'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px">Nenhum pagamento encontrado</td></tr>';
+}
+window.abrirModalJaEntrou = abrirModalJaEntrou;
+window.filtrarModalJaEntrou = filtrarModalJaEntrou;
+
+// ============================================================
+// MODAL AINDA VAI ENTRAR
+// ============================================================
+let _aindaVaiLista = [];
+function abrirModalAindaVai() {
+  const mesKey = today().slice(0,7);
+  _aindaVaiLista = clientes
+    .map((c,i)=>({...c,_idx:i}))
+    .filter(c => c.venc && c.venc.slice(0,7) === mesKey && diffDays(c.venc) >= 0 && !c.pagarDepois && (+c.valor||0) > 0)
+    .sort((a,b) => (a.venc||'').localeCompare(b.venc||''));
+  filtrarModalAindaVai();
+  document.getElementById('modal-ainda-vai').classList.add('open');
+}
+function filtrarModalAindaVai() {
+  const q = (document.getElementById('ainda-vai-busca').value||'').toLowerCase();
+  const lista = _aindaVaiLista.filter(c => !q || (c.cliente||'').toLowerCase().includes(q));
+  const total = lista.reduce((s,c)=>s+(+c.valor||0),0);
+  document.getElementById('ainda-vai-resumo').textContent = lista.length + ' cliente(s) · Total esperado: ' + brl(total);
+  document.getElementById('tbody-ainda-vai').innerHTML = lista.map((c,i) => {
+    const dias = diffDays(c.venc);
+    const diasLabel = dias === 0 ? '<span style="color:#ef4444">Hoje</span>' : dias === 1 ? '<span style="color:#f59e0b">Amanhã</span>' : '<span style="color:#94a3b8">em '+dias+' dias</span>';
+    const fone = c.fone||'';
+    const wa = fone ? `<a href="https://wa.me/55${fone.replace(/\D/g,'')}" target="_blank" style="color:#22c55e;font-size:12px">📱</a>` : '';
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600">${c.cliente||'—'} ${wa}</td>
+      <td>${c.venc||'—'}</td>
+      <td style="color:#0ea5e9;font-weight:700">${brl(+c.valor||0)}</td>
+      <td>${diasLabel}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px">Nenhum cliente encontrado</td></tr>';
+}
+window.abrirModalAindaVai = abrirModalAindaVai;
+window.filtrarModalAindaVai = filtrarModalAindaVai;
+
+// ============================================================
+// MODAL VAI PAGAR DEPOIS
+// ============================================================
+let _pagarDepoisLista = [];
+function abrirModalPagarDepois() {
+  _pagarDepoisLista = clientes
+    .map((c,i)=>({...c,_idx:i}))
+    .filter(c => c.pagarDepois)
+    .sort((a,b) => (a.venc||'').localeCompare(b.venc||''));
+  filtrarModalPagarDepois();
+  document.getElementById('modal-pagar-depois').classList.add('open');
+}
+function filtrarModalPagarDepois() {
+  const q = (document.getElementById('pagar-depois-busca').value||'').toLowerCase();
+  const lista = _pagarDepoisLista.filter(c => !q || (c.cliente||'').toLowerCase().includes(q));
+  const total = lista.reduce((s,c)=>s+(+c.valor||0),0);
+  document.getElementById('pagar-depois-resumo').textContent = lista.length + ' cliente(s) · Total pendente: ' + brl(total);
+  document.getElementById('tbody-pagar-depois').innerHTML = lista.map((c,i) => {
+    const fone = c.fone||'';
+    const wa = fone ? `<a href="https://wa.me/55${fone.replace(/\D/g,'')}" target="_blank" style="color:#22c55e">📱 WhatsApp</a>` : '—';
+    const dias = diffDays(c.venc);
+    const vencLabel = dias < 0 ? `<span style="color:#ef4444">${c.venc} (${Math.abs(dias)}d atraso)</span>` : c.venc;
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600">${c.cliente||'—'}</td>
+      <td>${vencLabel}</td>
+      <td style="color:#f59e0b;font-weight:700">${brl(+c.valor||0)}</td>
+      <td>${wa}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px">Nenhum cliente encontrado</td></tr>';
+}
+window.abrirModalPagarDepois = abrirModalPagarDepois;
+window.filtrarModalPagarDepois = filtrarModalPagarDepois;
 window.atualizarInfoRenovar = atualizarInfoRenovar;
 window.verificarSenha = verificarSenha;
 window.abrirSenha = abrirSenha;
