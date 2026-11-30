@@ -5467,7 +5467,7 @@ Maria Santos ; 10/09/2026 ; 35 ; 11999999999"></textarea>
     <div id="modal-online-lista" style="max-height:380px;overflow-y:auto;margin:12px 0"></div>
     <div style="text-align:right;margin-top:8px">
       <button class="btn btn-gray" onclick="fecharModal('modal-online-agora')">Fechar</button>
-      <button class="btn" onclick="atualizarSaldoAPI().then(()=>abrirModalOnline()).catch(()=>abrirModalOnline())" style="background:#22c55e;color:#fff;margin-left:8px">🔄 Atualizar</button>
+      <button class="btn" onclick="atualizarEAbrirOnline()" style="background:#22c55e;color:#fff;margin-left:8px">🔄 Atualizar</button>
     </div>
   </div>
 </div>
@@ -6243,6 +6243,11 @@ async function atualizarSaldoAPI() {
       document.getElementById('api-online').textContent = '0';
     }
   } catch(e) { /* silencioso */ }
+}
+
+async function atualizarEAbrirOnline() {
+  await atualizarSaldoAPI();
+  abrirModalOnline();
 }
 
 function abrirModalOnline() {
