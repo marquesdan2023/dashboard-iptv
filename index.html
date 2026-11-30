@@ -224,6 +224,7 @@ tr:hover td { background: #0f172a55; }
     <button class="tab active" onclick="switchTab('previsao')">📅 Previsão Diária</button>
     <button class="tab" onclick="switchTab('inativos')">🚫 Inativos</button>
     <button class="tab" onclick="switchTab('pagardepois')">🕐 Vão Pagar</button>
+    <button class="tab" onclick="switchTab('aplicativos')">📱 Aplicativos</button>
   </div>
 
   <!-- ========== ABA CLIENTES ========== -->
@@ -5733,6 +5734,7 @@ function switchTab(name) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
   document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'aplicativos') renderAbaAplicativos();
 }
 
 function toggleForm(id) {
@@ -6782,6 +6784,107 @@ function filtrarModalPagarDepois() {
 }
 window.abrirModalPagarDepois = abrirModalPagarDepois;
 window.filtrarModalPagarDepois = filtrarModalPagarDepois;
+
+// ============================================================
+// ABA APLICATIVOS
+// ============================================================
+const APPS_LISTA = [
+  { nome: 'Ultra Player',  cor: '#6366f1', emoji: '📺' },
+  { nome: 'Xcloud',        cor: '#0ea5e9', emoji: '☁️' },
+  { nome: 'Quick Player',  cor: '#10b981', emoji: '⚡' },
+  { nome: 'Duplecast',     cor: '#f59e0b', emoji: '📡' },
+  { nome: 'Ibo Player',    cor: '#8b5cf6', emoji: '🎬' },
+  { nome: 'Bay IPTV',      cor: '#ef4444', emoji: '🔴' },
+  { nome: 'Player Pro',    cor: '#f97316', emoji: '🏆' },
+  { nome: 'Fusion XC',     cor: '#06b6d4', emoji: '🔀' },
+  { nome: 'Smart STB',     cor: '#84cc16', emoji: '📲' },
+  { nome: 'Smartone',      cor: '#ec4899', emoji: '🌟' },
+  { nome: 'PlayMais',      cor: '#a78bfa', emoji: '▶️' },
+];
+
+let _appDetalheAtual = [];
+
+function renderAbaAplicativos() {
+  const container = document.getElementById('apps-kpis');
+  if (!container) return;
+
+  const ativos = clientes.filter(c => getStatus(c.venc).key !== 'vencido');
+  const semApp = ativos.filter(c => !c.app || c.app === '' || c.app === 'Aplicativo');
+
+  let html = '';
+  let totalComApp = 0;
+
+  APPS_LISTA.forEach(app => {
+    const lista = ativos.filter(c => c.app === app.nome);
+    if (lista.length === 0) return;
+    totalComApp += lista.length;
+    html += `<div class="kpi" style="background:linear-gradient(135deg,${app.cor}cc,${app.cor});cursor:pointer;min-width:140px" onclick="abrirModalAppDetalhe('${app.nome}')" title="Ver clientes usando ${app.nome}">
+      <div class="kpi-label">${app.emoji} ${app.nome}</div>
+      <div class="kpi-value" style="font-size:2rem">${lista.length}</div>
+      <div class="kpi-sub">clique para ver</div>
+    </div>`;
+  });
+
+  container.innerHTML = html || '<p style="color:#64748b;padding:20px">Nenhum cliente ativo com aplicativo definido.</p>';
+
+  document.getElementById('apps-total-label').textContent =
+    totalComApp + ' cliente(s) com app · ' + semApp.length + ' sem app definido';
+
+  // Bloco sem app
+  const semAppBox = document.getElementById('apps-sem-app');
+  if (semApp.length > 0) {
+    semAppBox.style.display = 'block';
+    document.getElementById('tbody-sem-app-lista').innerHTML = semApp.map(c =>
+      `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #334155;font-size:13px">
+        <span style="color:#e2e8f0;font-weight:600">${c.cliente}</span>
+        <span style="color:#94a3b8">${c.venc||'—'}</span>
+      </div>`
+    ).join('');
+  } else {
+    semAppBox.style.display = 'none';
+  }
+}
+
+function abrirModalAppDetalhe(nomeApp) {
+  const appCfg = APPS_LISTA.find(a => a.nome === nomeApp) || { cor: '#3b82f6', emoji: '📱' };
+  const ativos = clientes.filter(c => getStatus(c.venc).key !== 'vencido');
+  _appDetalheAtual = ativos.filter(c => c.app === nomeApp).map((c,i)=>({...c,_idx:clientes.indexOf(c)}));
+  _appDetalheAtual.sort((a,b)=>(a.venc||'').localeCompare(b.venc||''));
+
+  const titulo = document.getElementById('app-detalhe-titulo');
+  titulo.textContent = appCfg.emoji + ' ' + nomeApp;
+  titulo.style.color = appCfg.cor;
+  document.getElementById('modal-app-detalhe-inner').style.borderTopColor = appCfg.cor;
+  document.getElementById('app-detalhe-busca').value = '';
+  filtrarModalAppDetalhe();
+  document.getElementById('modal-app-detalhe').classList.add('open');
+}
+
+function filtrarModalAppDetalhe() {
+  const q = (document.getElementById('app-detalhe-busca').value||'').toLowerCase();
+  const lista = _appDetalheAtual.filter(c => !q || (c.cliente||'').toLowerCase().includes(q));
+  const total = lista.reduce((s,c)=>s+(+c.valor||0),0);
+  document.getElementById('app-detalhe-resumo').textContent =
+    lista.length + ' cliente(s) · Receita mensal: ' + brl(total);
+  document.getElementById('tbody-app-detalhe').innerHTML = lista.map((c,i) => {
+    const st = getStatus(c.venc);
+    const fone = c.fone||'';
+    const wa = fone ? `<a href="https://wa.me/55${fone.replace(/\D/g,'')}" target="_blank" style="color:#22c55e">📱</a>` : '—';
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600">${c.cliente||'—'}</td>
+      <td>${c.venc||'—'}</td>
+      <td style="color:#10b981;font-weight:700">${brl(+c.valor||0)}</td>
+      <td><span style="color:${st.color}">${st.label}</span></td>
+      <td>${wa}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px">Nenhum cliente encontrado</td></tr>';
+}
+
+window.abrirModalAppDetalhe = abrirModalAppDetalhe;
+window.filtrarModalAppDetalhe = filtrarModalAppDetalhe;
+window.renderAbaAplicativos = renderAbaAplicativos;
+
 window.atualizarInfoRenovar = atualizarInfoRenovar;
 window.verificarSenha = verificarSenha;
 window.abrirSenha = abrirSenha;
@@ -7907,6 +8010,39 @@ function refreshAll() {
     </div>
   </div>
 
+  <!-- ========== ABA APLICATIVOS ========== -->
+  <div id="tab-aplicativos" class="tab-content">
+    <div class="card">
+      <div class="topbar">
+        <h2>📱 Aplicativos</h2>
+        <span id="apps-total-label" style="font-size:13px;color:#94a3b8"></span>
+      </div>
+      <div id="apps-kpis" class="kpis" style="margin-bottom:24px"></div>
+      <div id="apps-sem-app" style="display:none;background:#1e293b;border-radius:10px;padding:16px;margin-bottom:16px">
+        <h3 style="font-size:14px;color:#f59e0b;margin-bottom:10px">⚠️ Sem aplicativo definido</h3>
+        <div id="tbody-sem-app-lista"></div>
+      </div>
+    </div>
+  </div>
 
+  <!-- MODAL APLICATIVO DETALHE -->
+  <div class="modal-overlay" id="modal-app-detalhe">
+    <div class="modal" style="max-width:640px" id="modal-app-detalhe-inner">
+      <div class="topbar" style="margin-bottom:14px">
+        <h3 id="app-detalhe-titulo">Clientes</h3>
+        <input type="text" id="app-detalhe-busca" placeholder="🔍 Buscar..." style="width:180px" oninput="filtrarModalAppDetalhe()">
+      </div>
+      <div id="app-detalhe-resumo" style="font-size:13px;color:#94a3b8;margin-bottom:12px"></div>
+      <div class="table-wrap" style="max-height:420px">
+        <table>
+          <thead><tr><th>#</th><th>Cliente</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>WhatsApp</th></tr></thead>
+          <tbody id="tbody-app-detalhe"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-gray" onclick="fecharModal('modal-app-detalhe')">Fechar</button>
+      </div>
+    </div>
+  </div>
 
 </body></html>
