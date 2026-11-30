@@ -6828,21 +6828,7 @@ function renderAbaAplicativos() {
   container.innerHTML = html || '<p style="color:#64748b;padding:20px">Nenhum cliente ativo com aplicativo definido.</p>';
 
   document.getElementById('apps-total-label').textContent =
-    totalComApp + ' cliente(s) com app · ' + semApp.length + ' sem app definido';
-
-  // Bloco sem app
-  const semAppBox = document.getElementById('apps-sem-app');
-  if (semApp.length > 0) {
-    semAppBox.style.display = 'block';
-    document.getElementById('tbody-sem-app-lista').innerHTML = semApp.map(c =>
-      `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #334155;font-size:13px">
-        <span style="color:#e2e8f0;font-weight:600">${c.cliente}</span>
-        <span style="color:#94a3b8">${c.venc||'—'}</span>
-      </div>`
-    ).join('');
-  } else {
-    semAppBox.style.display = 'none';
-  }
+    totalComApp + ' cliente(s) com app definido';
 }
 
 function abrirModalAppDetalhe(nomeApp) {
@@ -8018,16 +8004,12 @@ function refreshAll() {
         <span id="apps-total-label" style="font-size:13px;color:#94a3b8"></span>
       </div>
       <div id="apps-kpis" class="kpis" style="margin-bottom:24px"></div>
-      <div id="apps-sem-app" style="display:none;background:#1e293b;border-radius:10px;padding:16px;margin-bottom:16px">
-        <h3 style="font-size:14px;color:#f59e0b;margin-bottom:10px">⚠️ Sem aplicativo definido</h3>
-        <div id="tbody-sem-app-lista"></div>
-      </div>
     </div>
   </div>
 
   <!-- MODAL APLICATIVO DETALHE -->
   <div class="modal-overlay" id="modal-app-detalhe">
-    <div class="modal" style="max-width:640px" id="modal-app-detalhe-inner">
+    <div class="modal" style="max-width:640px;max-height:none;overflow-y:visible" id="modal-app-detalhe-inner">
       <div class="topbar" style="margin-bottom:14px">
         <h3 id="app-detalhe-titulo">Clientes</h3>
         <input type="text" id="app-detalhe-busca" placeholder="🔍 Buscar..." style="width:180px" oninput="filtrarModalAppDetalhe()">
