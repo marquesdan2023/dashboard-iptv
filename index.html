@@ -219,7 +219,7 @@ tr:hover td { background: #0f172a55; }
     <button class="tab" onclick="switchTab('resumo')">📊 Resumo</button>
     <button class="tab" onclick="switchTab('clientes')">📋 Clientes</button>
     <button class="tab" onclick="switchTab('creditos')">🪙 Créditos</button>
-    <button class="tab" onclick="switchTab('projecao')">📈 Projeção</button>
+
     <button class="tab" onclick="switchTab('controle')">📒 Controle do Mês</button>
     <button class="tab active" onclick="switchTab('previsao')">📅 Previsão Diária</button>
     <button class="tab" onclick="switchTab('inativos')">🚫 Inativos</button>
@@ -4229,21 +4229,7 @@ tr:hover td { background: #0f172a55; }
   </div>
 
 
-  <!-- ========== ABA PROJEÇÃO ========== -->
-  <div id="tab-projecao" class="tab-content">
-    <div class="card">
-      <h2>📈 Projeção dos Próximos Meses</h2>
-      <p style="font-size:13px;color:#64748b;margin-bottom:16px">Cenário onde todos os clientes renovam — receita bruta e créditos necessários por mês.</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr>
-            <th>Mês</th>
-            <th>Clientes</th>
-            <th>Receita Bruta</th>
-            <th>Custo Créditos</th>
-            <th>Lucro Estimado</th>
-          </tr></thead>
-          <tbody id="tbody-projecao"><tr style="background:#1e3a5f22">
+  <div id="tab-projecao" style="display:none"><tbody id="tbody-projecao"><tr style="background:#1e3a5f22">
       <td><strong>Outubro de 2026 <span style="background:#3b82f6;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px;margin-left:4px">atual</span></strong></td>
       <td style="font-weight:700">4</td>
       <td style="color:#10b981;font-weight:600">R$ 160,00</td>
@@ -4315,11 +4301,7 @@ tr:hover td { background: #0f172a55; }
       <td style="color:#10b981;font-weight:600">R$ 4.985,00</td>
       <td style="color:#ef4444">R$ 903,50</td>
       <td style="color:#10b981;font-weight:700">R$ 4.081,50</td>
-    </tr></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    </tr></tbody></div>
 
   <!-- ========== ABA CONTROLE DO MÊS ========== -->
   <div id="tab-controle" class="tab-content">
