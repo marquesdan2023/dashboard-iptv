@@ -5551,7 +5551,7 @@ Maria Santos ; 10/09/2026 ; 35 ; 11999999999"></textarea>
 
 <!-- MODAL EDITAR CLIENTE -->
 <div class="modal-overlay" id="modal-cliente">
-  <div class="modal" style="border-top-color:#3b82f6">
+  <div class="modal" style="border-top-color:#3b82f6;max-height:none;overflow-y:visible">
     <h3>✏️ Editar Cliente</h3>
     <div class="modal-grid">
       <input type="text" id="ec-nome" placeholder="Nome *">
@@ -5653,6 +5653,14 @@ function getStatus(iso) {
   if (dd === 0) return {label:'Hoje', cls:'tag-hoje', key:'hoje'};
   if (dd <= 7) return {label:`${dd}d`, cls:'tag-semana', key:'semana'};
   return {label:`${dd}d`, cls:'tag-ok', key:'futuro'};
+}
+
+// ============================================================
+// MODAIS
+// ============================================================
+function fecharModal(id) {
+  const el = document.getElementById(id);
+  if(el) el.classList.remove('open');
 }
 
 // ============================================================
