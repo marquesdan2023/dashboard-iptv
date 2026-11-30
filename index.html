@@ -223,7 +223,7 @@ tr:hover td { background: #0f172a55; }
     <button class="tab" onclick="switchTab('controle')">📒 Controle do Mês</button>
     <button class="tab active" onclick="switchTab('previsao')">📅 Previsão Diária</button>
     <button class="tab" onclick="switchTab('inativos')">🚫 Inativos</button>
-    <button class="tab" onclick="switchTab('pagardepois')">🕐 Vão Pagar</button>
+    <button class="tab" onclick="switchTab('pagardepois')">🕐 Pagamento Pendente</button>
     <button class="tab" onclick="switchTab('aplicativos')">📱 Aplicativos</button>
   </div>
 
@@ -7940,7 +7940,7 @@ function refreshAll() {
   <div id="tab-pagardepois" class="tab-content">
     <div class="card">
       <div class="topbar">
-        <h2>🕐 Vão Pagar Depois</h2>
+        <h2>🕐 Pagamento Pendente</h2>
         <div style="font-size:13px;color:#94a3b8" id="pagardepois-resumo"></div>
       </div>
       <table class="table" id="tabela-pagardepois">
