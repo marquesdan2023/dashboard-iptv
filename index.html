@@ -5690,7 +5690,7 @@ const saveC = () => { localStorage.setItem(CL_KEY, JSON.stringify(clientes)); fb
 const saveCP = () => { localStorage.setItem(CP_KEY, JSON.stringify(compras)); fbSave('compras', compras); };
 const brl = n => 'R$ ' + (+n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate = iso => { if(!iso) return '—'; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
-const today = () => new Date().toISOString().slice(0,10);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const diffDays = iso => Math.round((new Date(iso+'T00:00:00') - new Date(today()+'T00:00:00')) / 86400000);
 function getStatus(iso) {
   const dd = diffDays(iso);
