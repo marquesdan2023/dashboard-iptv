@@ -6402,12 +6402,25 @@ async function sincronizarClientes() {
     if(!r.ok) throw new Error('HTTP ' + r.status);
     const apiClientes = await r.json();
     let atualizados = 0, criadosList = [];
+    const mesAtual = today().slice(0, 7); // 'YYYY-MM'
+    let renovacoesRegistradas = [];
     apiClientes.forEach(ac => {
       const nome = (ac.reseller_notes || '').trim();
       if(!nome || !ac.exp_date) return;
       const novaData = ac.exp_date.slice(0, 10);
       const idx = clientes.findIndex(c => c.cliente.trim() === nome);
       if(idx >= 0) {
+        const dataAntiga = clientes[idx].venc || '';
+        // Se o vencimento avançou, foi renovado externamente → registrar pagamento
+        if(novaData > dataAntiga) {
+          const valorCliente = +clientes[idx].valor || 0;
+          // Verificar se já existe pagamento registrado neste mês para este cliente
+          const jaTem = pagamentos.some(p => p.cliente === nome && p.data && p.data.slice(0,7) === mesAtual && p.origem !== 'sync_api_duplicado');
+          if(!jaTem && valorCliente > 0) {
+            pagamentos.push({ data: today(), cliente: nome, valor: valorCliente, meses: clientes[idx].meses||1, creditos: 0, forma: 'API', origem: 'sync_api' });
+            renovacoesRegistradas.push(nome);
+          }
+        }
         clientes[idx].venc = novaData;
         clientes[idx].apiId = ac.id;
         atualizados++;
@@ -6416,9 +6429,11 @@ async function sincronizarClientes() {
         criadosList.push(nome);
       }
     });
+    if(renovacoesRegistradas.length) savePG();
     saveC();
     refreshAll();
     let msg = '✅ ' + atualizados + ' clientes atualizados!';
+    if(renovacoesRegistradas.length) msg += '\n\n💰 ' + renovacoesRegistradas.length + ' renovação(ões) lançada(s) no Resumo do Mês:\n• ' + renovacoesRegistradas.join('\n• ');
     if(criadosList.length) msg += '\n\n➕ ' + criadosList.length + ' cliente(s) novo(s) criado(s):\n• ' + criadosList.join('\n• ');
     alert(msg);
   } catch(e) {
