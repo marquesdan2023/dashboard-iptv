@@ -6417,7 +6417,8 @@ async function sincronizarClientes() {
           // Verificar se já existe pagamento registrado neste mês para este cliente
           const jaTem = pagamentos.some(p => p.cliente === nome && p.data && p.data.slice(0,7) === mesAtual && p.origem !== 'sync_api_duplicado');
           if(!jaTem && valorCliente > 0) {
-            pagamentos.push({ data: today(), cliente: nome, valor: valorCliente, meses: clientes[idx].meses||1, creditos: 0, forma: 'API', origem: 'sync_api' });
+            const mesesCliente = clientes[idx].meses||1;
+            pagamentos.push({ data: today(), cliente: nome, valor: valorCliente, meses: mesesCliente, creditos: creditosPorMeses(mesesCliente), forma: 'API', origem: 'sync_api' });
             renovacoesRegistradas.push(nome);
           }
         }
