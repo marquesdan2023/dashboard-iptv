@@ -6238,7 +6238,6 @@ async function sincronizarCreditos() {
     localStorage.setItem(SI_KEY, creditos.toString());
     localStorage.setItem('iptv_saldo_sincronizado', creditos.toString());
     fbSave('saldo_inicial', [creditos]);
-    document.getElementById('saldo-inicial').value = creditos;
     if(status) status.textContent = '✅ Sincronizado! Saldo real: ' + creditos + ' créditos';
     renderCreditos();
   } catch(e) {
