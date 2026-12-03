@@ -5356,6 +5356,45 @@ tr:hover td { background: #0f172a55; }
   </div>
 </div>
 
+<!-- MODAL REGISTRAR PAGAMENTO INICIAL -->
+<div class="modal-overlay" id="modal-registrar-pgto">
+  <div class="modal" style="border-top-color:#10b981;max-width:420px">
+    <h3>💰 Registrar Pagamento</h3>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:14px" id="registrar-pgto-nome"></p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <label style="font-size:12px;color:#94a3b8">Valor pago (R$)</label>
+        <input type="number" id="registrar-pgto-valor" placeholder="Ex: 25.00" step="0.01" min="0" style="width:100%;font-size:16px;margin-top:4px">
+      </div>
+      <div>
+        <label style="font-size:12px;color:#94a3b8">Plano</label>
+        <select id="registrar-pgto-meses" style="width:100%;font-size:15px;margin-top:4px">
+          <option value="1">Mensal (1 crédito)</option>
+          <option value="3">Trimestral (2.5 créditos)</option>
+          <option value="6">Semestral (5 créditos)</option>
+          <option value="12">Anual (10 créditos)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;color:#94a3b8">Forma de pagamento</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <label><input type="radio" name="reg-pgto-tipo" value="Pix" checked> Pix</label>
+          <label><input type="radio" name="reg-pgto-tipo" value="Dinheiro"> Dinheiro</label>
+          <label><input type="radio" name="reg-pgto-tipo" value="Cartão"> Cartão</label>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:12px;color:#94a3b8">Data do pagamento</label>
+        <input type="date" id="registrar-pgto-data" style="width:100%;font-size:15px;margin-top:4px">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:18px">
+      <button class="btn btn-green" onclick="confirmarRegistrarPgto()">💾 Registrar</button>
+      <button class="btn btn-gray" onclick="fecharModal('modal-registrar-pgto')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL RENOVAÇÃO EM MASSA -->
 <div class="modal-overlay" id="modal-renovar-massa">
   <div class="modal" style="border-top-color:#10b981;max-width:640px">
@@ -5812,6 +5851,7 @@ function renderClientes() {
         <button class="btn btn-green btn-sm" onclick="abrirRenovar(${idx})" style="margin-right:4px">🔄</button>
         ${c.fone ? `<button class="btn btn-sm" style="background:#25d366;margin-right:4px" onclick="abrirWhats(${idx})">📲</button>` : ''}
         <button class="btn btn-sm" style="background:#8b5cf6;margin-right:4px" onclick="abrirHistorico(${idx})" title="Histórico de pagamentos">📜</button>
+        ${renovCount === 0 ? `<button class="btn btn-sm" style="background:#10b981;color:#fff;margin-right:4px" onclick="abrirRegistrarPgto(${idx})" title="Registrar pagamento inicial">💰</button>` : ''}
         <button class="btn btn-sm" style="background:#f59e0b;color:#fff;margin-right:4px" onclick="moverParaInativo(${idx})" title="Mover para inativos">🚫</button><button class="btn btn-red" onclick="excluirCliente(${idx})">🗑</button>
       </td>
     </tr>`;
@@ -7736,6 +7776,37 @@ function renderHistoricoCreditos() {
 const IN_KEY = 'inativos_v1';
 let inativos = JSON.parse(localStorage.getItem(IN_KEY) || '[]');
 function salvarInativos(){localStorage.setItem(IN_KEY,JSON.stringify(inativos));fbSave('inativos',inativos);}
+let registrarPgtoIdx = -1;
+function abrirRegistrarPgto(idx) {
+  registrarPgtoIdx = idx;
+  const c = clientes[idx];
+  document.getElementById('registrar-pgto-nome').textContent = 'Cliente: ' + c.cliente;
+  document.getElementById('registrar-pgto-valor').value = c.valor || '';
+  document.getElementById('registrar-pgto-meses').value = c.meses || 1;
+  document.getElementById('registrar-pgto-data').value = today();
+  document.getElementById('modal-registrar-pgto').classList.add('open');
+}
+function confirmarRegistrarPgto() {
+  const idx = registrarPgtoIdx;
+  const c = clientes[idx];
+  if(!c) return;
+  const valor = parseFloat(document.getElementById('registrar-pgto-valor').value || '0');
+  const meses = parseInt(document.getElementById('registrar-pgto-meses').value || '1');
+  const data = document.getElementById('registrar-pgto-data').value || today();
+  const forma = document.querySelector('input[name="reg-pgto-tipo"]:checked')?.value || 'Pix';
+  if(!valor) return alert('Informe o valor pago!');
+  // Atualizar valor e meses no cadastro do cliente
+  clientes[idx].valor = valor;
+  clientes[idx].meses = meses;
+  saveC();
+  // Registrar pagamento
+  pagamentos.push({ data, cliente: c.cliente, valor, meses, creditos: creditosPorMeses(meses), forma, origem: 'registro_manual' });
+  savePG();
+  fecharModal('modal-registrar-pgto');
+  refreshAll();
+  alert('✅ Pagamento de R$' + valor.toFixed(2) + ' registrado para ' + c.cliente);
+}
+
 function moverParaInativo(idx){
   var c=clientes[idx];
   if(!c)return;
