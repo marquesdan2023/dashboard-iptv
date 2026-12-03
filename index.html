@@ -3171,17 +3171,12 @@ tr:hover td { background: #0f172a55; }
   <!-- ========== ABA CRÉDITOS ========== -->
   <div id="tab-creditos" class="tab-content">
 
-    <!-- Saldo Inicial -->
+    <!-- Sincronizar créditos -->
     <div class="card" style="margin-bottom:20px">
       <div class="topbar">
-        <h2>⚙️ Saldo Inicial de Créditos</h2>
+        <h2>⚙️ Créditos</h2>
       </div>
-      <p style="font-size:13px;color:#94a3b8;margin-bottom:12px">
-        Defina aqui quantos créditos você tem agora. O sistema vai partir desse número e descontar conforme as renovações forem sendo feitas.
-      </p>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <input type="number" id="saldo-inicial" placeholder="Ex: 15.7" step="0.5" min="0" style="width:140px;font-size:16px">
-        <button class="btn btn-green" onclick="salvarSaldoInicial()">💾 Salvar saldo inicial</button>
         <button class="btn" id="btn-sincronizar" onclick="sincronizarCreditos()" style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff">🔄 Sincronizar com fornecedor</button>
         <span id="saldo-inicial-status" style="font-size:13px;color:#64748b"></span>
       </div>
@@ -6444,21 +6439,8 @@ async function sincronizarClientes() {
   }
 }
 
-function salvarSaldoInicial() {
-  const val = parseFloat(document.getElementById('saldo-inicial').value || '0');
-  if (isNaN(val)) return alert('Informe um número válido!');
-  saldoInicial = val;
-  localStorage.setItem(SI_KEY, val.toString());
-  localStorage.removeItem('iptv_saldo_sincronizado');
-  fbSave('saldo_inicial', [val]);
-  const status = document.getElementById('saldo-inicial-status');
-  if (status) status.textContent = '✅ Salvo! Saldo inicial: ' + val + ' créditos';
-  renderCreditos();
-}
-
 function carregarSaldoInicial() {
-  const el = document.getElementById('saldo-inicial');
-  if (el && saldoInicial > 0) el.value = saldoInicial;
+  // mantido para compatibilidade de backup/restore
 }
 
 // ============================================================
